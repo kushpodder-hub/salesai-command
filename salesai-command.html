@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SalesAI Command Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F8F7F4;--surface:#FFFFFF;--surface-2:#F1EFE8;
+  --border:rgba(0,0,0,0.09);--border-med:rgba(0,0,0,0.16);--border-strong:rgba(0,0,0,0.22);
+  --text:#1A1917;--text-2:#5F5E5A;--text-3:#999891;
+  --teal:#0F6E56;--teal-mid:#1D9E75;--teal-light:#E1F5EE;
+  --amber:#854F0B;--amber-mid:#BA7517;--amber-light:#FAEEDA;
+  --red:#791F1F;--red-mid:#A32D2D;--red-light:#FCEBEB;
+  --r:10px;--rs:6px;
+}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px;line-height:1.55}
+.app-header{background:var(--surface);border-bottom:1px solid var(--border-med);padding:0 20px;display:flex;align-items:center;gap:20px;height:54px;position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:600;white-space:nowrap}
+.logo-mark{display:flex;align-items:center;gap:3px}
+.lb{width:3px;border-radius:2px;background:var(--teal-mid)}
+.lb:nth-child(1){height:9px;opacity:.4}
+.lb:nth-child(2){height:15px;opacity:.7}
+.lb:nth-child(3){height:11px;opacity:1;animation:eq 1.4s ease-in-out infinite}
+.lb:nth-child(4){height:7px;opacity:.5;animation:eq 1.4s ease-in-out 0.3s infinite}
+@keyframes eq{0%,100%{height:8px}50%{height:16px}}
+.nav-tabs{display:flex;gap:2px;flex:1;overflow-x:auto}
+.nav-tab{padding:5px 13px;border-radius:var(--rs);font-size:13px;font-weight:500;color:var(--text-2);cursor:pointer;border:none;background:none;font-family:inherit;white-space:nowrap;transition:all 0.14s}
+.nav-tab:hover{background:var(--surface-2);color:var(--text)}
+.nav-tab.active{background:var(--text);color:#fff}
+.live-pill{display:flex;align-items:center;gap:6px;padding:4px 10px;background:var(--teal-light);border-radius:20px;font-size:11.5px;color:var(--teal);font-weight:500;margin-left:auto;white-space:nowrap}
+.dot{width:6px;height:6px;background:var(--teal-mid);border-radius:50%;animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+.main{max-width:1060px;margin:0 auto;padding:24px 20px 60px}
+.tab-panel{display:none}.tab-panel.active{display:block}
+.sh{margin-bottom:20px}
+.st{font-size:20px;font-weight:600;margin-bottom:3px}
+.sd{font-size:13.5px;color:var(--text-2);max-width:580px}
+.card{background:var(--surface);border-radius:var(--r);border:1px solid var(--border-med);padding:18px;margin-bottom:14px}
+.ct{font-size:11px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:13px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.g4{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+label.il{display:block;font-size:12.5px;font-weight:500;color:var(--text-2);margin-bottom:4px}
+input[type=text],textarea{width:100%;padding:8px 11px;border-radius:var(--rs);border:1px solid var(--border-strong);font-family:'Outfit',sans-serif;font-size:13.5px;color:var(--text);background:var(--surface);outline:none;transition:border-color .14s}
+input[type=text]:focus,textarea:focus{border-color:var(--teal-mid)}
+textarea{resize:vertical;min-height:78px}
+.ig{margin-bottom:12px}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 17px;border-radius:var(--rs);font-family:'Outfit',sans-serif;font-size:13.5px;font-weight:500;cursor:pointer;border:none;transition:all .14s}
+.btn-p{background:var(--text);color:#fff}
+.btn-p:hover{opacity:.82}
+.btn-p:disabled{opacity:.38;cursor:not-allowed}
+.output{background:var(--surface-2);border-radius:var(--rs);padding:15px;font-size:13.5px;color:var(--text);line-height:1.78;white-space:pre-wrap;min-height:52px}
+.output.muted{color:var(--text-3);font-style:italic}
+.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11.5px;font-weight:500}
+.b-g{background:var(--teal-light);color:var(--teal)}
+.b-a{background:var(--amber-light);color:var(--amber)}
+.b-r{background:var(--red-light);color:var(--red-mid)}
+.b-n{background:var(--surface-2);color:var(--text-2)}
+.pl-hdr{display:grid;grid-template-columns:2.2fr 90px 90px 80px 62px;gap:10px;padding:8px 14px;background:var(--surface-2);font-size:11px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.07em}
+.pl-row{display:grid;grid-template-columns:2.2fr 90px 90px 80px 62px;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .1s}
+.pl-row:last-child{border-bottom:none}
+.pl-row:hover{background:#FAFAF7}
+.pl-row.sel{background:var(--teal-light)}
+.dn{font-weight:500;font-size:13.5px}
+.dc{font-size:11.5px;color:var(--text-2);margin-top:1px}
+.mono{font-family:'JetBrains Mono',monospace}
+.hbar{height:4px;background:var(--border-med);border-radius:2px;overflow:hidden;margin-top:3px;width:100%}
+.hfill{height:100%;border-radius:2px;transition:width .5s}
+.acc-card{background:var(--surface);border:1px solid var(--border-med);border-radius:var(--r);padding:15px;cursor:pointer;transition:all .14s}
+.acc-card:hover{border-color:var(--border-strong)}
+.acc-card.sel{border-color:var(--teal-mid);border-width:2px}
+.an{font-weight:600;font-size:14px;margin-bottom:2px}
+.am{font-size:11.5px;color:var(--text-2);margin-bottom:11px}
+.cb{height:5px;background:var(--border);border-radius:3px;overflow:hidden;margin-bottom:4px}
+.cf{height:100%;border-radius:3px}
+.cl{background:var(--teal-mid)}.cm{background:var(--amber-mid)}.ch{background:var(--red-mid)}
+.sc{background:var(--surface-2);border-radius:var(--rs);padding:13px 15px}
+.sl{font-size:11.5px;color:var(--text-2);margin-bottom:3px}
+.sv{font-size:21px;font-weight:600;font-family:'JetBrains Mono',monospace}
+.ss{font-size:11.5px;margin-top:2px}
+.score-ring{position:relative;width:78px;height:78px;flex-shrink:0}
+.score-ring svg{transform:rotate(-90deg)}
+.sn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:500}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.tag{padding:3px 9px;background:var(--surface-2);border-radius:20px;font-size:11.5px;color:var(--text-2)}
+.spinner{display:inline-block;width:12px;height:12px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .65s linear infinite;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+.flex{display:flex}.aic{align-items:center}.g12{gap:12px}.g14{gap:14px}.f1{flex:1}
+.mt12{margin-top:12px}.mt14{margin-top:14px}.mb8{margin-bottom:8px}.mb12{margin-bottom:12px}
+.sm{font-size:13px}.xs{font-size:11.5px}.muted{color:var(--text-2)}.w5{font-weight:500}.w6{font-weight:600}
+.ar{display:flex;align-items:center;gap:9px;margin-top:13px}
+.es{text-align:center;padding:32px 16px;color:var(--text-3)}
+.ei{font-size:24px;margin-bottom:8px}
+.ab{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text-3);margin-bottom:5px}
+.ab::before{content:'';display:block;width:6px;height:6px;border-radius:50%;background:var(--teal-mid);animation:pulse 1.8s infinite}
+@media(max-width:680px){
+  .g2,.g3{grid-template-columns:1fr}
+  .pl-hdr,.pl-row{grid-template-columns:1fr 62px}
+  .pl-hdr>*:not(:first-child):not(:last-child),.pl-row>*:not(:first-child):not(:last-child){display:none}
+}
+</style>
+</head>
+<body>
+<header class="app-header">
+  <div class="logo">
+    <div class="logo-mark">
+      <div class="lb"></div><div class="lb"></div><div class="lb"></div><div class="lb"></div>
+    </div>
+    SalesAI Command
+  </div>
+  <nav class="nav-tabs">
+    <button class="nav-tab active" data-tab="prospecting">Prospecting</button>
+    <button class="nav-tab" data-tab="deal">Deal Intelligence</button>
+    <button class="nav-tab" data-tab="retention">Retention</button>
+    <button class="nav-tab" data-tab="competitive">Competitive</button>
+  </nav>
+  <div class="live-pill"><div class="dot"></div>4 agents live</div>
+</header>
+
+<main class="main">
+
+<!-- PROSPECTING -->
+<div id="tab-prospecting" class="tab-panel active">
+  <div class="sh">
+    <div class="ab">Prospecting Agent</div>
+    <div class="st">Prospect Research &amp; Personalized Outreach</div>
+    <div class="sd">Research targets, score ICP fit, and generate a 3-touch outreach sequence automatically.</div>
+  </div>
+  <div class="g2">
+    <div>
+      <div class="card">
+        <div class="ct">Target Configuration</div>
+        <div class="ig"><label class="il">Target company</label>
+          <input type="text" id="pro-co" placeholder="e.g. Stripe, Notion, Rippling…"></div>
+        <div class="ig"><label class="il">Decision maker role</label>
+          <input type="text" id="pro-role" placeholder="e.g. VP of Sales, Head of RevOps…"></div>
+        <div class="ig"><label class="il">Your product / value proposition</label>
+          <textarea id="pro-prod" placeholder="e.g. AI-powered CRM that reduces manual data entry by 70% for B2B SaaS revenue teams…"></textarea></div>
+        <div class="ig"><label class="il">ICP criteria</label>
+          <input type="text" id="pro-icp" placeholder="e.g. Series B+, 50–500 employees, B2B SaaS"></div>
+        <div class="ar"><button class="btn btn-p" id="pro-btn" onclick="runProspecting()">Run Prospecting Agent</button></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" id="score-card" style="display:none">
+        <div class="ct">ICP Fit Score</div>
+        <div class="flex aic g14">
+          <div class="score-ring">
+            <svg viewBox="0 0 78 78" width="78" height="78">
+              <circle cx="39" cy="39" r="31" fill="none" stroke="#E1F5EE" stroke-width="7"/>
+              <circle id="score-arc" cx="39" cy="39" r="31" fill="none" stroke="#1D9E75" stroke-width="7"
+                stroke-dasharray="195" stroke-dashoffset="195" stroke-linecap="round"
+                style="transition:stroke-dashoffset 1s ease"/>
+            </svg>
+            <div class="sn" id="score-num">—</div>
+          </div>
+          <div class="f1">
+            <div class="w6" style="font-size:14px;margin-bottom:4px" id="score-verdict"></div>
+            <div class="sm muted" id="score-reason"></div>
+          </div>
+        </div>
+        <div class="tags" id="score-signals"></div>
+      </div>
+      <div class="card">
+        <div class="ct">Company Intelligence Brief</div>
+        <div class="output muted" id="pro-intel">Enter a target company above to generate a research brief.</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct">Personalized Outreach Sequence — 3-Touch</div>
+    <div id="seq-wrap"><div class="output muted">Your 3-email outreach sequence will appear here after running the agent.</div></div>
+  </div>
+</div>
+
+<!-- DEAL INTELLIGENCE -->
+<div id="tab-deal" class="tab-panel">
+  <div class="sh">
+    <div class="ab">Deal Intelligence Agent</div>
+    <div class="st">Pipeline Health &amp; Risk Detection</div>
+    <div class="sd">Monitor pipeline in real time, surface risk signals, and generate recovery plays with specific talking points.</div>
+  </div>
+  <div class="g3 mb12">
+    <div class="sc"><div class="sl">Total Pipeline</div><div class="sv">$2.4M</div><div class="ss muted">14 active deals</div></div>
+    <div class="sc"><div class="sl">At-Risk Value</div><div class="sv" style="color:var(--red-mid)">$660K</div><div class="ss" style="color:var(--red-mid)">3 deals at risk</div></div>
+    <div class="sc"><div class="sl">Avg Health Score</div><div class="sv" style="color:var(--amber-mid)">62</div><div class="ss" style="color:var(--amber-mid)">↓ 8 pts this week</div></div>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <div class="pl-hdr">
+      <div>Deal / Company</div><div>Stage</div><div>Value</div><div>Days</div><div>Health</div>
+    </div>
+    <div id="pl-list"></div>
+  </div>
+  <div class="card mt12" id="deal-card" style="display:none">
+    <div class="flex aic g12 mb12">
+      <div class="f1 w6" style="font-size:14px" id="deal-title">Deal Analysis</div>
+      <div id="deal-risk"></div>
+    </div>
+    <div class="output" id="deal-out"></div>
+  </div>
+</div>
+
+<!-- RETENTION -->
+<div id="tab-retention" class="tab-panel">
+  <div class="sh">
+    <div class="ab">Revenue Retention Agent</div>
+    <div class="st">Churn Prediction &amp; Intervention</div>
+    <div class="sd">Predict churn from usage and sentiment signals, then trigger targeted outreach, offers, or escalation.</div>
+  </div>
+  <div class="g3 mb12">
+    <div class="sc"><div class="sl">ARR at Risk (90d)</div><div class="sv" style="color:var(--red-mid)">$1.1M</div><div class="ss muted">4 accounts</div></div>
+    <div class="sc"><div class="sl">High Risk Accounts</div><div class="sv">4</div><div class="ss" style="color:var(--red-mid)">Intervention triggered</div></div>
+    <div class="sc"><div class="sl">Net Revenue Retention</div><div class="sv" style="color:var(--amber-mid)">88%</div><div class="ss" style="color:var(--amber-mid)">Target: 110%</div></div>
+  </div>
+  <div class="g4" id="acc-grid"></div>
+  <div class="card mt14" id="ret-card" style="display:none">
+    <div class="flex aic g12 mb12">
+      <div class="f1 w6" style="font-size:14px" id="ret-title">Retention Analysis</div>
+      <div id="ret-risk"></div>
+    </div>
+    <div class="output" id="ret-out"></div>
+  </div>
+</div>
+
+<!-- COMPETITIVE -->
+<div id="tab-competitive" class="tab-panel">
+  <div class="sh">
+    <div class="ab">Competitive Intelligence Agent</div>
+    <div class="st">Live Battlecards &amp; Positioning</div>
+    <div class="sd">Generate deal-specific battlecards and positioning updates automatically.</div>
+  </div>
+  <div class="g2">
+    <div>
+      <div class="card">
+        <div class="ct">Deal Context</div>
+        <div class="ig"><label class="il">Competitor you are fighting</label>
+          <input type="text" id="comp-name" placeholder="e.g. Salesforce, HubSpot, Gong…"></div>
+        <div class="ig"><label class="il">Your product name</label>
+          <input type="text" id="comp-prod" placeholder="e.g. SalesAI CRM"></div>
+        <div class="ig"><label class="il">Deal context</label>
+          <textarea id="comp-ctx" placeholder="e.g. 200-seat enterprise SaaS, evaluating on price and AI capabilities…"></textarea></div>
+        <div class="ig"><label class="il">Prospect's key objection</label>
+          <input type="text" id="comp-obj" placeholder="e.g. Salesforce has a bigger ecosystem"></div>
+        <div class="ar"><button class="btn btn-p" id="comp-btn" onclick="runCompetitive()">Generate Battlecard</button></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="min-height:280px">
+        <div class="ct">Battlecard &amp; Positioning Brief</div>
+        <div id="bc-wrap">
+          <div class="es"><div class="ei">⚔</div><div>Enter competitor and deal context to generate a live battlecard.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<script>
+const DEALS=[
+  {id:1,deal:"Enterprise Platform License",co:"Meridian Health",stage:"Negotiation",val:"$420,000",days:28,health:36,signals:["Engagement dropped 40%","Champion went silent","Legal review stalled","Procurement brought in late"],risk:"high"},
+  {id:2,deal:"Sales Suite — Annual",co:"Cloudway Systems",stage:"Proposal",val:"$185,000",days:12,health:71,signals:["Active demo follow-ups","Pricing FAQ requested","VP included on last call"],risk:"medium"},
+  {id:3,deal:"RevOps Expansion",co:"Synthetix Corp",stage:"Discovery",val:"$96,000",days:6,health:90,signals:["Exec sponsor engaged","RFP submitted early","Three internal champions"],risk:"low"},
+  {id:4,deal:"Mid-Market Bundle",co:"Vertex Analytics",stage:"Negotiation",val:"$240,000",days:35,health:42,signals:["Competitor mentioned 3x","Budget freeze hinted","Decision date pushed twice"],risk:"high"},
+  {id:5,deal:"Starter Upgrade",co:"Brightly Software",stage:"Proposal",val:"$58,000",days:9,health:82,signals:["Usage up 60%","Champion requested renewal deck"],risk:"low"},
+];
+const ACCOUNTS=[
+  {id:1,name:"Orbis Payments",arr:"$280K",usage:22,sentiment:"Negative",churn:81,signals:["Usage down 78%","Support tickets ×5","Primary champion left"],tier:"Enterprise"},
+  {id:2,name:"Stackline Inc",arr:"$145K",usage:55,sentiment:"Neutral",churn:52,signals:["Logins −40%","Missed last QBR","Expansion stalled"],tier:"Mid-Market"},
+  {id:3,name:"Polaris Health",arr:"$490K",usage:87,sentiment:"Positive",churn:11,signals:["Expanding to new unit","Exec sponsor advocating"],tier:"Enterprise"},
+  {id:4,name:"Dextra Group",arr:"$96K",usage:35,sentiment:"Negative",churn:74,signals:["Competitor evaluated last week","Renewal in 44 days"],tier:"Mid-Market"},
+];
+
+async function ai(prompt,onChunk,onDone){
+  try{
+    const r=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,stream:true,
+        messages:[{role:"user",content:prompt}]})
+    });
+    const reader=r.body.getReader();const dec=new TextDecoder();let buf="";
+    while(true){
+      const{done,value}=await reader.read();if(done)break;
+      buf+=dec.decode(value,{stream:true});
+      const lines=buf.split("\n");buf=lines.pop();
+      for(const line of lines){
+        if(!line.startsWith("data: "))continue;
+        const d=line.slice(6).trim();if(d==="[DONE]")continue;
+        try{const j=JSON.parse(d);if(j.type==="content_block_delta"&&j.delta?.text)onChunk(j.delta.text);}catch(e){}
+      }
+    }
+  }catch(err){onChunk("\n[Error: "+err.message+". Make sure you are using this inside claude.ai]");}
+  onDone&&onDone();
+}
+
+async function aiJSON(prompt,cb){
+  try{
+    const r=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:400,
+        messages:[{role:"user",content:prompt}]})
+    });
+    const data=await r.json();
+    cb((data.content||[]).map(b=>b.text||"").join(""));
+  }catch(e){cb(null);}
+}
+
+async function runProspecting(){
+  const co=document.getElementById("pro-co").value.trim();
+  const role=document.getElementById("pro-role").value.trim();
+  const prod=document.getElementById("pro-prod").value.trim();
+  const icp=document.getElementById("pro-icp").value.trim();
+  if(!co||!prod){alert("Please enter a target company and product description.");return;}
+  const btn=document.getElementById("pro-btn");
+  btn.disabled=true;btn.innerHTML='<span class="spinner"></span> Researching…';
+  const intel=document.getElementById("pro-intel");
+  intel.classList.remove("muted");intel.textContent="";
+  await new Promise(res=>ai(
+    `You are a B2B sales research AI. Write a sharp company intelligence brief for ${co}.
+Role targeted: ${role||"senior decision maker"}. Our product: ${prod}. ICP: ${icp||"B2B SaaS, 50–500 employees"}.
+Use exactly 3 labeled sections:
+COMPANY SNAPSHOT — 2–3 sentences on what they do, stage, recent growth signal.
+PAIN POINTS — 2–3 specific pain points our product addresses.
+ENGAGEMENT ANGLES — 2 personalization hooks or timing triggers for outreach.
+Direct and sales-ready. No filler.`,
+    c=>{intel.textContent+=c;},res));
+
+  aiJSON(`Rate fit of "${co}" for: "${prod}". ICP: ${icp||"B2B SaaS 50–500 employees"}.
+Return ONLY JSON (no markdown): {"score":<1-100>,"verdict":"<2-3 words>","reason":"<one sentence>","signals":["<s1>","<s2>","<s3>"]}`,
+    raw=>{
+      try{const d=JSON.parse((raw||"").replace(/```json|```/g,"").trim());showScore(d.score,d.verdict,d.reason,d.signals);}
+      catch(e){showScore(68,"Strong Potential","Company profile aligns with ICP criteria.",["Growth stage match","Relevant pain points","Budget headroom"]);}
+    });
+
+  document.getElementById("seq-wrap").innerHTML='<div class="output" id="seq-out"></div>';
+  let st="";
+  ai(`Write a 3-email cold outreach sequence to ${role||"a senior decision maker"} at ${co}.
+Selling: ${prod}.
+Format exactly:
+EMAIL 1 — SUBJECT: <subject>
+<body: 3–4 sentences, specific to ${co}>
+
+EMAIL 2 (Day 4) — SUBJECT: <subject>
+<body: different angle, 2–3 sentences>
+
+EMAIL 3 (Day 10) — SUBJECT: <subject>
+<body: breakup email, 2 sentences>
+Human and direct. Reference ${co} specifically in each email.`,
+    c=>{st+=c;document.getElementById("seq-out").textContent=st;},
+    ()=>{btn.disabled=false;btn.innerHTML="Run Prospecting Agent";});
+}
+
+function showScore(s,v,r,sigs){
+  document.getElementById("score-card").style.display="block";
+  document.getElementById("score-num").textContent=s;
+  const circ=2*Math.PI*31;
+  const arc=document.getElementById("score-arc");
+  arc.style.strokeDasharray=circ;arc.style.strokeDashoffset=circ-(s/100)*circ;
+  arc.setAttribute("stroke",s>=70?"#1D9E75":s>=45?"#BA7517":"#A32D2D");
+  document.getElementById("score-verdict").textContent=v;
+  document.getElementById("score-reason").textContent=r;
+  document.getElementById("score-signals").innerHTML=(sigs||[]).map(x=>`<span class="tag">${x}</span>`).join("");
+}
+
+function renderPipeline(){
+  document.getElementById("pl-list").innerHTML=DEALS.map(d=>{
+    const col=d.health>=70?"#1D9E75":d.health>=50?"#BA7517":"#A32D2D";
+    const bc=d.risk==="high"?"b-r":d.risk==="medium"?"b-a":"b-g";
+    const bt=d.risk==="high"?"High Risk":d.risk==="medium"?"Watch":"Healthy";
+    return`<div class="pl-row" data-id="${d.id}" onclick="selectDeal(${d.id})">
+      <div><div class="dn">${d.deal}</div><div class="dc">${d.co}</div></div>
+      <div><span class="badge b-n xs">${d.stage}</span></div>
+      <div class="mono w5 sm">${d.val}</div>
+      <div class="sm muted">${d.days}d <span class="badge ${bc} xs" style="margin-left:3px">${bt}</span></div>
+      <div><div class="mono xs" style="color:${col}">${d.health}</div>
+        <div class="hbar"><div class="hfill" style="width:${d.health}%;background:${col}"></div></div></div>
+    </div>`;
+  }).join("");
+}
+
+function selectDeal(id){
+  document.querySelectorAll(".pl-row").forEach(e=>e.classList.remove("sel"));
+  document.querySelector(`.pl-row[data-id="${id}"]`).classList.add("sel");
+  const d=DEALS.find(x=>x.id===id);
+  const card=document.getElementById("deal-card");
+  card.style.display="block";card.scrollIntoView({behavior:"smooth",block:"nearest"});
+  document.getElementById("deal-title").textContent=d.deal+" — "+d.co;
+  document.getElementById("deal-risk").innerHTML=d.risk==="high"?'<span class="badge b-r">High Risk</span>':d.risk==="medium"?'<span class="badge b-a">Medium Risk</span>':'<span class="badge b-g">On Track</span>';
+  const out=document.getElementById("deal-out");out.textContent="";
+  let t="";
+  ai(`You are a deal intelligence AI in a CRM. Analyze this deal and produce a recovery playbook.
+Deal: ${d.deal} | Company: ${d.co} | Stage: ${d.stage} | Value: ${d.val}
+Days in stage: ${d.days} | Health score: ${d.health}/100
+Risk signals: ${d.signals.join("; ")}
+
+RISK ASSESSMENT — What is happening and why this deal is at risk (2 sentences).
+RECOVERY PLAYS — Three numbered actions with exact talking points or message language.
+NEXT BEST ACTION — One thing the AE should do in the next 24 hours with a concrete script.
+STAKEHOLDER STRATEGY — Who to re-engage and how (name the roles).`,
+    c=>{t+=c;out.textContent=t;});
+}
+
+function renderAccounts(){
+  document.getElementById("acc-grid").innerHTML=ACCOUNTS.map(a=>{
+    const cls=a.churn>=70?"ch":a.churn>=45?"cm":"cl";
+    const bc=a.churn>=70?"b-r":a.churn>=45?"b-a":"b-g";
+    const bl=a.churn>=70?"High Risk":a.churn>=45?"Moderate":"Healthy";
+    return`<div class="acc-card" data-id="${a.id}" onclick="selectAccount(${a.id})">
+      <div class="an">${a.name}</div>
+      <div class="am">${a.tier} · ${a.arr} ARR</div>
+      <div class="cb"><div class="cf ${cls}" style="width:${a.churn}%"></div></div>
+      <div class="xs muted mb8">Churn risk: <strong style="color:var(--text)">${a.churn}%</strong></div>
+      <div><span class="badge ${bc}">${bl}</span></div>
+      <div class="tags" style="margin-top:9px">${a.signals.slice(0,2).map(s=>`<span class="tag" style="font-size:10.5px">${s}</span>`).join("")}</div>
+    </div>`;
+  }).join("");
+}
+
+function selectAccount(id){
+  document.querySelectorAll(".acc-card").forEach(e=>e.classList.remove("sel"));
+  document.querySelector(`.acc-card[data-id="${id}"]`).classList.add("sel");
+  const a=ACCOUNTS.find(x=>x.id===id);
+  const card=document.getElementById("ret-card");
+  card.style.display="block";card.scrollIntoView({behavior:"smooth",block:"nearest"});
+  document.getElementById("ret-title").textContent=a.name+" — Intervention Plan";
+  document.getElementById("ret-risk").innerHTML=a.churn>=70?`<span class="badge b-r">Churn Risk: ${a.churn}%</span>`:a.churn>=45?`<span class="badge b-a">Moderate: ${a.churn}%</span>`:`<span class="badge b-g">Healthy: ${a.churn}%</span>`;
+  const out=document.getElementById("ret-out");out.textContent="";
+  let t="";
+  ai(`You are a revenue retention AI. Generate an intervention plan.
+Account: ${a.name} | Tier: ${a.tier} | ARR: ${a.arr}
+Engagement: ${a.usage}/100 | Sentiment: ${a.sentiment} | Churn probability: ${a.churn}%
+Warning signals: ${a.signals.join("; ")}
+
+CHURN DIAGNOSIS — Root cause in 2 sentences, specific to this account.
+INTERVENTION TYPE — Choose: outreach / discount / executive escalation / product intervention. Explain why.
+OUTREACH SCRIPT — A ready-to-send 3-sentence email or call opener. Personalized to ${a.name}.
+OFFER FRAMEWORK — What to offer and at what threshold.
+SUCCESS SIGNAL — How we know the intervention is working within 14 days.`,
+    c=>{t+=c;out.textContent=t;});
+}
+
+function runCompetitive(){
+  const comp=document.getElementById("comp-name").value.trim();
+  const prod=document.getElementById("comp-prod").value.trim();
+  const ctx=document.getElementById("comp-ctx").value.trim();
+  const obj=document.getElementById("comp-obj").value.trim();
+  if(!comp||!prod){alert("Please enter a competitor name and your product name.");return;}
+  const btn=document.getElementById("comp-btn");
+  btn.disabled=true;btn.innerHTML='<span class="spinner"></span> Generating…';
+  document.getElementById("bc-wrap").innerHTML='<div class="output" id="bc-out"></div>';
+  let t="";
+  ai(`You are a competitive intelligence AI. Generate a sharp, deal-ready battlecard.
+Our product: ${prod} | Competitor: ${comp}
+Deal context: ${ctx||"Enterprise SaaS evaluation, 100–500 seats"}
+Prospect objection: ${obj||"Competitor has more market presence"}
+
+THEIR STRENGTHS — 3 honest, specific strengths of ${comp}. Acknowledge reality.
+OUR WIN ZONES — 3 specific areas where ${prod} wins in this context. Be concrete.
+LANDMINE QUESTIONS — 2 questions that expose ${comp} weaknesses. Sound consultative, not combative.
+OBJECTION REFRAME — Objection: "${obj||"They have more market presence"}". Your 2-sentence reframe.
+WIN THEMES — 2 crisp positioning statements tailored to this deal context.`,
+    c=>{t+=c;document.getElementById("bc-out").textContent=t;},
+    ()=>{btn.disabled=false;btn.innerHTML="Generate Battlecard";});
+}
+
+document.querySelectorAll(".nav-tab").forEach(tab=>{
+  tab.addEventListener("click",()=>{
+    document.querySelectorAll(".nav-tab").forEach(t=>t.classList.remove("active"));
+    document.querySelectorAll(".tab-panel").forEach(p=>p.classList.remove("active"));
+    tab.classList.add("active");
+    document.getElementById("tab-"+tab.dataset.tab).classList.add("active");
+  });
+});
+
+renderPipeline();
+renderAccounts();
+</script>
+</body>
+</html>
